@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymPod Reservation System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .time-slot {
+            transition: all 0.3s ease;
+        }
+        
+        .time-slot:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .time-slot.available {
+            background: linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%);
+            color: #1f2937;
+        }
+        
+        .time-slot.reserved {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            color: #ffffff;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-8">
+                    <div class="flex items-center space-x-3">
+                        <button onclick="showPage('landing')" class="flex items-center space-x-3 hover:opacity-80 transition cursor-pointer">
+                            <img src="unnamed.jpg" alt="GymPod Logo" class="h-10 w-10 object-contain">
+                            <span class="text-2xl font-bold text-gray-900">GymPod Reservation</span>
+                        </button>
+                    </div>
+                    <nav class="hidden md:flex items-center space-x-6">
+                        <button onclick="showPage('landing')" class="nav-link text-gray-600 hover:text-gray-900 font-medium transition">Home</button>
+                        <button onclick="showPage('home')" class="nav-link text-gray-600 hover:text-gray-900 font-medium transition">Book Now</button>
+                        <button onclick="showPage('myBookings')" id="myBookingsBtn" class="nav-link text-gray-600 hover:text-gray-900 font-medium transition" style="display: none;">My Bookings</button>
+                    </nav>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-4 h-4 rounded bg-gray-300"></div>
+                            <span class="text-sm text-gray-600">Available</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-4 h-4 rounded bg-gray-800"></div>
+                            <span class="text-sm text-gray-600">Reserved</span>
+                        </div>
+                    </div>
+                    <div id="authButtons" class="flex items-center space-x-3">
+                        <button onclick="showPage('login')" class="px-4 py-2 text-gray-700 hover:text-gray-900 font-medium transition">Login</button>
+                        <button onclick="showPage('register')" class="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition">Sign Up</button>
+                    </div>
+                    <div id="userMenu" style="display: none;" class="flex items-center space-x-3">
+                        <span id="userName" class="text-gray-700 font-medium"></span>
+                        <button onclick="logout()" class="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Landing Page -->
+    <div id="landingPage" class="page active">
+        <!-- Hero Section -->
+        <section class="bg-gradient-to-r from-gray-800 to-gray-900 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                <div class="text-center">
+                    <div class="flex justify-center mb-6">
+                        <div class="bg-white/20 rounded-full p-4">
+                            <img src="unnamed.jpg" alt="GymPod Logo" class="w-20 h-20 object-contain rounded-full">
+                        </div>
+                    </div>
+                    <h1 class="text-5xl font-bold mb-4">GymPod</h1>
+                    <p class="text-xl text-gray-300 mb-8">Your Personal Mini Gym in a Parking Lot</p>
+                    <p class="text-lg text-gray-400 max-w-2xl mx-auto mb-10">
+                        Experience fitness on your own terms with our fully-equipped, private mini gym pods. 
+                        Available 24/7 for convenient workouts whenever you need them.
+                    </p>
+                    <button onclick="showPage('home')" class="bg-white text-gray-900 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105">
+                        Book Your Session Now
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">Why Choose GymPod?</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center p-6">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">Available 24/7</h3>
+                        <p class="text-gray-600">Book your preferred time slot from 6 AM to 10 PM, any day of the week.</p>
+                    </div>
+                    <div class="text-center p-6">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">Private & Secure</h3>
+                        <p class="text-gray-600">Enjoy complete privacy in your own personal gym space. No crowds, no waiting.</p>
+                    </div>
+                    <div class="text-center p-6">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">Fully Equipped</h3>
+                        <p class="text-gray-600">All essential gym equipment included. Everything you need for a complete workout.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-gray-900 mb-4">Simple, Transparent Pricing</h2>
+                <p class="text-center text-gray-600 mb-12">Pay per session. No hidden fees, no membership required.</p>
+                
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+                        <div class="text-center mb-8">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Hourly Rate</h3>
+                            <div class="flex items-baseline justify-center space-x-2">
+                                <span class="text-5xl font-bold text-gray-900">RM 15</span>
+                                <span class="text-xl text-gray-500">/hour</span>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-gray-200 pt-8">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-4">What's Included:</h4>
+                            <ul class="space-y-3 mb-8">
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-gray-700 mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span class="text-gray-700">Full access to private gym pod</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-gray-700 mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span class="text-gray-700">All gym equipment (weights, cardio machines, mats)</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-gray-700 mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span class="text-gray-700">Private parking space included</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-gray-700 mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span class="text-gray-700">Clean and sanitized equipment</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-gray-700 mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span class="text-gray-700">Air conditioning and ventilation</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-gray-700 mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span class="text-gray-700">Mirrors and workout area</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl shadow-lg p-6 text-white">
+                            <h3 class="text-xl font-bold mb-2">Early Bird Special</h3>
+                            <p class="text-gray-300 mb-4">Book sessions between 6 AM - 9 AM</p>
+                            <div class="flex items-baseline space-x-2">
+                                <span class="text-3xl font-bold">RM 12</span>
+                                <span class="text-lg opacity-90">/hour</span>
+                            </div>
+                            <p class="text-sm text-gray-300 mt-2">Save RM 3 per hour!</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6 border-2 border-gray-200">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">Multiple Sessions</h3>
+                            <p class="text-gray-600 mb-4">Book 5+ sessions in advance</p>
+                            <div class="flex items-baseline space-x-2">
+                                <span class="text-3xl font-bold text-gray-900">RM 13</span>
+                                <span class="text-lg text-gray-500">/hour</span>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-2">Bulk booking discount</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">How It Works</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-4">1</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Create Account</h3>
+                        <p class="text-gray-600 text-sm">Sign up with your email and details</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-4">2</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Choose Time Slot</h3>
+                        <p class="text-gray-600 text-sm">Pick your preferred date and time</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-4">3</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Confirm Booking</h3>
+                        <p class="text-gray-600 text-sm">Reserve your GymPod session</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold text-xl mx-auto mb-4">4</div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Workout!</h3>
+                        <p class="text-gray-600 text-sm">Arrive and enjoy your private gym</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="py-16 bg-gradient-to-r from-gray-800 to-gray-900">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl font-bold text-white mb-4">Ready to Start Your Fitness Journey?</h2>
+                <p class="text-xl text-gray-300 mb-8">Book your first session now and experience the convenience of GymPod</p>
+                <button onclick="showPage('home')" class="bg-white text-gray-900 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105 text-lg">
+                    Get Started
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page">
+        <main class="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="bg-white rounded-xl shadow-sm p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Login</h2>
+                <form id="loginForm" class="space-y-6">
+                    <div>
+                        <label for="loginEmail" class="block text-sm font-medium text-gray-700 mb-2">
+                            Email
+                        </label>
+                        <input type="email" id="loginEmail" name="email" required placeholder="your@email.com" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="loginPassword" class="block text-sm font-medium text-gray-700 mb-2">
+                            Password
+                        </label>
+                        <input type="password" id="loginPassword" name="password" required placeholder="Enter your password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none transition">
+                    </div>
+                    <button type="submit" class="w-full bg-gray-900 text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition">
+                        Login
+                    </button>
+                </form>
+                <p class="mt-6 text-center text-sm text-gray-600">
+                    Don't have an account? 
+                    <button onclick="showPage('register')" class="text-gray-900 hover:text-gray-700 font-medium">Sign up</button>
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="page">
+        <main class="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="bg-white rounded-xl shadow-sm p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Create Account</h2>
+                <form id="registerForm" class="space-y-6">
+                    <div>
+                        <label for="registerName" class="block text-sm font-medium text-gray-700 mb-2">
+                            Full Name
+                        </label>
+                        <input type="text" id="registerName" name="name" required placeholder="John Doe" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="registerEmail" class="block text-sm font-medium text-gray-700 mb-2">
+                            Email
+                        </label>
+                        <input type="email" id="registerEmail" name="email" required placeholder="your@email.com" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="registerPhone" class="block text-sm font-medium text-gray-700 mb-2">
+                            Phone Number
+                        </label>
+                        <input type="tel" id="registerPhone" name="phone" required placeholder="+1 (234) 567-8900" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="registerPassword" class="block text-sm font-medium text-gray-700 mb-2">
+                            Password
+                        </label>
+                        <input type="password" id="registerPassword" name="password" required placeholder="Create a password" minlength="6" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none transition">
+                    </div>
+                    <button type="submit" class="w-full bg-gray-900 text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition">
+                        Create Account
+                    </button>
+                </form>
+                <p class="mt-6 text-center text-sm text-gray-600">
+                    Already have an account? 
+                    <button onclick="showPage('login')" class="text-gray-900 hover:text-gray-700 font-medium">Login</button>
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page">
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Stats Section -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Total Slots</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2" id="totalSlots">16</p>
+                        </div>
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Available</p>
+                        <p class="text-3xl font-bold text-gray-700 mt-2" id="availableSlots">11</p>
+                    </div>
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Reserved</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2" id="reservedSlots">5</p>
+                    </div>
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- GymPod & Time Slots -->
+            <div class="bg-white rounded-xl shadow-sm p-8 mb-8">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-6">Available Time Slots</h2>
+                
+                <!-- GymPod Display -->
+                <div class="mb-8">
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-lg p-8 text-center text-white">
+                        <div class="flex flex-col items-center justify-center space-y-3">
+                            <img src="unnamed.jpg" alt="GymPod Logo" class="w-16 h-16 object-contain rounded-full bg-white/10 p-2">
+                            <span class="text-3xl font-bold">GymPod</span>
+                            <p class="text-gray-300">Mini Gym in Parking Lot</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date Selector -->
+                <div class="mb-6">
+                    <label for="selectedDate" class="block text-sm font-medium text-gray-700 mb-2">
+                        Select Date
+                    </label>
+                    <input type="date" id="selectedDate" name="selectedDate" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none">
+                </div>
+
+                <!-- Time Slots Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4" id="timeSlotsGrid">
+                    <!-- Time slots will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Booking Form -->
+            <div class="bg-white rounded-xl shadow-sm p-8">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-6">Book GymPod Session</h2>
+                <div id="loginPrompt" class="text-center py-8 text-gray-500">
+                    <p class="mb-4">Please <button onclick="showPage('login')" class="text-gray-900 hover:text-gray-700 font-medium">login</button> or <button onclick="showPage('register')" class="text-gray-900 hover:text-gray-700 font-medium">create an account</button> to book a session.</p>
+                </div>
+                <form id="bookingForm" class="space-y-6" style="display: none;">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="timeSlot" class="block text-sm font-medium text-gray-700 mb-2">
+                                Time Slot
+                            </label>
+                            <select id="timeSlot" name="timeSlot" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none transition">
+                                <option value="">Select a time slot...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="date" class="block text-sm font-medium text-gray-700 mb-2">
+                                Date
+                            </label>
+                            <input type="date" id="date" name="date" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 outline-none transition">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-gray-900 text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition">
+                        Reserve GymPod
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- My Bookings Page -->
+    <div id="myBookingsPage" class="page">
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="bg-white rounded-xl shadow-sm p-8">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-6">My Bookings</h2>
+                <div id="bookingsList" class="space-y-4">
+                    <!-- Bookings will be generated by JavaScript -->
+                </div>
+                <div id="noBookings" class="text-center py-12 text-gray-500" style="display: none;">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <p class="text-lg">You don't have any bookings yet.</p>
+                    <button onclick="showPage('home')" class="mt-4 px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition">
+                        Book a Session
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <p class="text-center text-gray-500 text-sm">
+                © 2024 GymPod Reservation System. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Storage functions
+        function getUsers() {
+            const users = localStorage.getItem('users');
+            return users ? JSON.parse(users) : [];
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        function getBookings() {
+            const bookings = localStorage.getItem('bookings');
+            return bookings ? JSON.parse(bookings) : [];
+        }
+
+        function saveBookings(bookings) {
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+        }
+
+        function getCurrentUser() {
+            const user = localStorage.getItem('currentUser');
+            return user ? JSON.parse(user) : null;
+        }
+
+        function setCurrentUser(user) {
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+            } else {
+                localStorage.removeItem('currentUser');
+            }
+        }
+
+        // Page navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageName + 'Page').classList.add('active');
+            updateUI();
+        }
+
+        function updateUI() {
+            const currentUser = getCurrentUser();
+            const authButtons = document.getElementById('authButtons');
+            const userMenu = document.getElementById('userMenu');
+            const myBookingsBtn = document.getElementById('myBookingsBtn');
+            const bookingForm = document.getElementById('bookingForm');
+            const loginPrompt = document.getElementById('loginPrompt');
+
+            if (currentUser) {
+                authButtons.style.display = 'none';
+                userMenu.style.display = 'flex';
+                document.getElementById('userName').textContent = currentUser.name;
+                myBookingsBtn.style.display = 'block';
+                
+                if (bookingForm) {
+                    bookingForm.style.display = 'block';
+                    loginPrompt.style.display = 'none';
+                }
+            } else {
+                authButtons.style.display = 'flex';
+                userMenu.style.display = 'none';
+                myBookingsBtn.style.display = 'none';
+                
+                if (bookingForm) {
+                    bookingForm.style.display = 'none';
+                    loginPrompt.style.display = 'block';
+                }
+            }
+        }
+
+        function logout() {
+            setCurrentUser(null);
+            showPage('home');
+        }
+
+        // Register form
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const phone = document.getElementById('registerPhone').value;
+            const password = document.getElementById('registerPassword').value;
+
+            const users = getUsers();
+            
+            if (users.find(u => u.email === email)) {
+                alert('Email already registered. Please login instead.');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                phone,
+                password // In production, this should be hashed
+            };
+
+            users.push(newUser);
+            saveUsers(users);
+            setCurrentUser(newUser);
+            
+            alert('Account created successfully!');
+            showPage('home');
+            document.getElementById('registerForm').reset();
+        });
+
+        // Login form
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const users = getUsers();
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                setCurrentUser(user);
+                showPage('home');
+                document.getElementById('loginForm').reset();
+            } else {
+                alert('Invalid email or password.');
+            }
+        });
+
+        // Generate time slots (6 AM to 10 PM)
+        function generateTimeSlots() {
+            const slots = [];
+            for (let hour = 6; hour <= 22; hour++) {
+                const time12 = hour > 12 ? `${hour - 12}:00 PM` : hour === 12 ? '12:00 PM' : `${hour}:00 AM`;
+                const time24 = `${String(hour).padStart(2, '0')}:00`;
+                slots.push({
+                    id: hour - 5, // 1 to 16
+                    time: time24,
+                    displayTime: time12,
+                    status: 'available'
+                });
+            }
+            return slots;
+        }
+
+        function getAvailableTimeSlots(date) {
+            const bookings = getBookings();
+            const timeSlots = generateTimeSlots();
+            
+            // Mark slots as reserved if they're booked for this date
+            bookings.forEach(booking => {
+                if (booking.date === date) {
+                    const slot = timeSlots.find(s => s.id === booking.slotId);
+                    if (slot) {
+                        slot.status = 'reserved';
+                    }
+                }
+            });
+
+            return timeSlots;
+        }
+
+        // Initialize dates to today
+        const today = new Date().toISOString().split('T')[0];
+        
+        // Render time slots
+        function renderTimeSlots(date = today) {
+            const timeSlots = getAvailableTimeSlots(date);
+            const grid = document.getElementById('timeSlotsGrid');
+            grid.innerHTML = '';
+            
+            timeSlots.forEach(slot => {
+                const slotElement = document.createElement('div');
+                slotElement.className = `time-slot ${slot.status} rounded-lg p-5 text-white cursor-pointer relative overflow-hidden ${slot.status === 'available' ? 'hover:scale-105' : 'opacity-75'}`;
+                slotElement.innerHTML = `
+                    <div class="relative z-10 text-center">
+                        <div class="text-2xl font-bold mb-1">${slot.displayTime}</div>
+                        <div class="text-sm opacity-90">${slot.status === 'available' ? 'Available' : 'Reserved'}</div>
+                    </div>
+                    <div class="absolute top-2 right-2">
+                        ${slot.status === 'available' ? 
+                            '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>' :
+                            '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>'
+                        }
+                    </div>
+                `;
+                
+                if (slot.status === 'available') {
+                    slotElement.addEventListener('click', () => {
+                        document.getElementById('timeSlot').value = slot.id;
+                        document.getElementById('date').value = date;
+                    });
+                }
+                
+                grid.appendChild(slotElement);
+            });
+            
+            updateStats(date);
+            updateTimeSlotSelector(date);
+        }
+
+        // Update statistics
+        function updateStats(date = today) {
+            const timeSlots = getAvailableTimeSlots(date);
+            const total = timeSlots.length;
+            const available = timeSlots.filter(s => s.status === 'available').length;
+            const reserved = timeSlots.filter(s => s.status === 'reserved').length;
+            
+            document.getElementById('totalSlots').textContent = total;
+            document.getElementById('availableSlots').textContent = available;
+            document.getElementById('reservedSlots').textContent = reserved;
+        }
+
+        // Update time slot selector
+        function updateTimeSlotSelector(date = today) {
+            const timeSlots = getAvailableTimeSlots(date);
+            const selector = document.getElementById('timeSlot');
+            const currentValue = selector.value;
+            selector.innerHTML = '<option value="">Select a time slot...</option>';
+            
+            timeSlots
+                .filter(slot => slot.status === 'available')
+                .forEach(slot => {
+                    const option = document.createElement('option');
+                    option.value = slot.id;
+                    option.textContent = `${slot.displayTime}`;
+                    selector.appendChild(option);
+                });
+            
+            if (currentValue) {
+                selector.value = currentValue;
+            }
+        }
+
+        // Date selector change
+        document.getElementById('selectedDate').addEventListener('change', (e) => {
+            const date = e.target.value;
+            document.getElementById('date').value = date;
+            renderTimeSlots(date);
+        });
+
+        // Booking form submission
+        document.getElementById('bookingForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                alert('Please login to book a session.');
+                showPage('login');
+                return;
+            }
+
+            const slotId = parseInt(document.getElementById('timeSlot').value);
+            const date = document.getElementById('date').value;
+            
+            if (!slotId || !date) {
+                alert('Please select a time slot and date');
+                return;
+            }
+
+            const timeSlots = getAvailableTimeSlots(date);
+            const slot = timeSlots.find(s => s.id === slotId);
+            
+            if (!slot || slot.status !== 'available') {
+                alert('This time slot is no longer available. Please select another slot.');
+                updateTimeSlotSelector(date);
+                return;
+            }
+
+            const bookings = getBookings();
+            const newBooking = {
+                id: Date.now(),
+                userId: currentUser.id,
+                userName: currentUser.name,
+                userEmail: currentUser.email,
+                userPhone: currentUser.phone,
+                slotId: slotId,
+                time: slot.displayTime,
+                date: date,
+                createdAt: new Date().toISOString()
+            };
+
+            bookings.push(newBooking);
+            saveBookings(bookings);
+            
+            renderTimeSlots(date);
+            
+            alert(`Successfully reserved GymPod!\n\nTime: ${slot.displayTime}\nDate: ${new Date(date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`);
+            
+            // Reset form
+            document.getElementById('bookingForm').reset();
+            document.getElementById('selectedDate').value = date;
+            document.getElementById('date').value = date;
+        });
+
+        // Render my bookings
+        function renderMyBookings() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                return;
+            }
+
+            const bookings = getBookings();
+            const userBookings = bookings.filter(b => b.userId === currentUser.id).sort((a, b) => {
+                const dateA = new Date(a.date + ' ' + a.time);
+                const dateB = new Date(b.date + ' ' + b.time);
+                return dateA - dateB;
+            });
+
+            const bookingsList = document.getElementById('bookingsList');
+            const noBookings = document.getElementById('noBookings');
+
+            if (userBookings.length === 0) {
+                bookingsList.innerHTML = '';
+                noBookings.style.display = 'block';
+                return;
+            }
+
+            noBookings.style.display = 'none';
+            bookingsList.innerHTML = '';
+
+            userBookings.forEach(booking => {
+                const bookingDate = new Date(booking.date);
+                const isPast = bookingDate < new Date() && bookingDate.toDateString() !== new Date().toDateString();
+                
+                const bookingCard = document.createElement('div');
+                bookingCard.className = `border rounded-lg p-6 ${isPast ? 'bg-gray-50 border-gray-200' : 'bg-white border-gray-200'}`;
+                bookingCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <h3 class="text-lg font-semibold text-gray-900">${booking.time}</h3>
+                                <span class="px-2 py-1 text-xs font-medium rounded ${
+                                    isPast ? 'bg-gray-200 text-gray-600' : 'bg-gray-800 text-white'
+                                }">
+                                    ${isPast ? 'Past' : 'Upcoming'}
+                                </span>
+                            </div>
+                            <p class="text-gray-600">
+                                ${bookingDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                            </p>
+                            <p class="text-sm text-gray-500 mt-1">Phone: ${booking.userPhone}</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="cancelBooking(${booking.id})" class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                `;
+                bookingsList.appendChild(bookingCard);
+            });
+        }
+
+        // Cancel booking
+        function cancelBooking(bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking?')) {
+                return;
+            }
+
+            const bookings = getBookings();
+            const filtered = bookings.filter(b => b.id !== bookingId);
+            saveBookings(filtered);
+            
+            renderMyBookings();
+            renderTimeSlots(document.getElementById('selectedDate').value || today);
+        }
+
+        // Override showPage to refresh bookings when needed
+        const originalShowPage = showPage;
+        showPage = function(pageName) {
+            originalShowPage(pageName);
+            if (pageName === 'myBookings') {
+                renderMyBookings();
+            }
+        };
+
+        // Initialize
+        if (document.getElementById('selectedDate')) {
+            document.getElementById('selectedDate').value = today;
+            document.getElementById('date').value = today;
+            renderTimeSlots(today);
+        }
+        updateUI();
+    </script>
+</body>
+</html>
